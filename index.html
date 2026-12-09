@@ -130,6 +130,16 @@ body.reduced .deco *{animation:none!important}
   #photo figure{flex-direction:column;gap:12px}
   #photo img{max-width:80vw;max-height:60vh}
   #photo figcaption{width:80vw;text-align:center}
+  .pnav{position:fixed;top:50%;transform:translateY(-50%);z-index:16;width:48px;height:48px;padding:0 0 4px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  border:1px solid rgba(150,190,255,.55);background:rgba(8,16,36,.65);color:#e8f2ff;font:30px/1 Georgia,serif;
+  box-shadow:0 0 14px rgba(120,170,255,.4);transition:box-shadow .25s,background .25s,opacity .25s}
+.pnav:hover{background:rgba(20,40,80,.8);box-shadow:0 0 10px rgba(150,200,255,.8),0 0 26px rgba(120,170,255,.55)}
+.pnav:disabled{opacity:.25;cursor:default;box-shadow:none}
+.pnav.hide{display:none}
+#photoPrev{left:clamp(8px,3vw,40px)}
+#photoNext{right:clamp(8px,3vw,40px)}
+@media (max-aspect-ratio:1/1){.pnav{width:40px;height:40px;font-size:26px}}
 }
 </style>
 </head>
@@ -547,7 +557,11 @@ def ripple(angle, time):
 </script>
 <audio id="bgm" src="nhac-giang-sinh.mp3" loop preload="auto"></audio>
 <div id="wish" role="status" aria-live="polite"></div> 
-<div id="photo" aria-hidden="true"><figure><img id="photoImg" alt=""><figcaption id="photoCap"></figcaption></figure></div>
+<div id="photo" aria-hidden="true">
+  <button id="photoPrev" class="pnav" aria-label="Ảnh trước">‹</button>
+  <figure><img id="photoImg" alt=""><figcaption id="photoCap"></figcaption></figure>
+  <button id="photoNext" class="pnav" aria-label="Ảnh kế tiếp">›</button>
+</div>
 <div id="bar">
   <button id="replay" title="Xem lại từ đầu"><span class="ic">↻</span><span class="tx">Xem lại</span></button>
   <button id="musicBtn" title="Bật/tắt nhạc Giáng Sinh" aria-pressed="false"><span class="ic">♪</span><span class="tx">Nhạc: tắt</span></button>
@@ -2632,6 +2646,7 @@ function giftHit(px, py) {
 }
 
 const photoEl = $('photo'), photoImg = $('photoImg'), photoCap = $('photoCap');
+const photoPrev = $('photoPrev'), photoNext = $('photoNext');
 const ND = window.NOI_DUNG || {};
 const DS = (Array.isArray(ND.dsAnh) && ND.dsAnh.length) ? ND.dsAnh : [{ anh: ND.anh || 'anh.jpg', loi: ND.loiAnh || '' }];
 let photoOk = true, photoIdx = 0;
@@ -2647,11 +2662,23 @@ function showPhoto(i) {
     n.style.cssText = 'margin-top:14px;font-size:.72em;opacity:.55;font-style:normal;letter-spacing:.1em';
     photoCap.appendChild(n);
   }
+  photoPrev.disabled = i <= 0;
+  photoNext.disabled = i >= DS.length - 1;
+  photoPrev.classList.toggle('hide', DS.length < 2);
+  photoNext.classList.toggle('hide', DS.length < 2);
 }
 showPhoto(0);
 function closePhoto() { photoEl.classList.remove('on'); }
+function stepPhoto(d) { const j = photoIdx + d; if (j >= 0 && j < DS.length) showPhoto(j); }
+photoPrev.addEventListener('click', e => { e.stopPropagation(); stepPhoto(-1); });
+photoNext.addEventListener('click', e => { e.stopPropagation(); stepPhoto(1); });
 photoEl.addEventListener('click', () => { if (photoIdx < DS.length - 1) showPhoto(photoIdx + 1); else closePhoto(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') closePhoto(); });
+addEventListener('keydown', e => {
+  if (!photoEl.classList.contains('on')) { if (e.key === 'Escape') closePhoto(); return; }
+  if (e.key === 'Escape') closePhoto();
+  else if (e.key === 'ArrowRight') stepPhoto(1);
+  else if (e.key === 'ArrowLeft') stepPhoto(-1);
+});
 
 function openGift() {
   const gs = tree.h * .085, gx = tree.x, gy = tree.base - gs;
