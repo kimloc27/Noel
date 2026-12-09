@@ -139,7 +139,11 @@ body.reduced .deco *{animation:none!important}
 .pnav.hide{display:none}
 #photoPrev{left:clamp(8px,3vw,40px)}
 #photoNext{right:clamp(8px,3vw,40px)}
-@media (max-aspect-ratio:1/1){.pnav{width:40px;height:40px;font-size:26px}}
+@media (max-aspect-ratio:1/1){
+  .pnav{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 4vh);transform:none;width:50px;height:50px;font-size:28px}
+  #photoPrev{left:calc(50% - 64px)}
+  #photoNext{right:auto;left:calc(50% + 14px)}
+}
 }
 </style>
 </head>
